@@ -1,0 +1,1 @@
+window.PKG=1;window.PKGKEY='sbl_dc_s5_v1';window.QKEYS=['a'];
