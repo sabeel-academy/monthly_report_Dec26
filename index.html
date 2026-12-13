@@ -96,7 +96,7 @@ img{max-width:100%;display:block}
 .hero__kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:38px}
 @media(max-width:980px){.hero__kpis{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.hero__kpis{grid-template-columns:repeat(2,1fr)}.hero__in{padding-top:60px}}
-.hk{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px 16px;backdrop-filter:blur(6px)}
+.hk{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px 16px}
 .hk b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.15;color:#fff}
 .hk span{font-size:13.5px;color:#D5DCE8}
 .hero__cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
@@ -1637,10 +1637,11 @@ const PTYPES = [["جدارات شخصية", "قصة + حالة", "Story + Case"]
 
   /* ---------------- التنقل ---------------- */
   const navLinks = $$("#nav a"); const secs = navLinks.map((a) => $(a.getAttribute("href"))).filter(Boolean);
-  const spy = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { navLinks.forEach((l) => l.classList.toggle("on", l.getAttribute("href") === "#" + en.target.id)); const on = $("#nav a.on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } }), { rootMargin: "-45% 0px -50% 0px" });
+  const spy = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { navLinks.forEach((l) => l.classList.toggle("on", l.getAttribute("href") === "#" + en.target.id)); const on = $("#nav a.on"), nav = $("#nav"); if (on && nav.scrollWidth > nav.clientWidth) { const nr = nav.getBoundingClientRect(), lr = on.getBoundingClientRect(); nav.scrollBy({ left: lr.left + lr.width / 2 - (nr.left + nr.width / 2), behavior: "smooth" }); } } }), { rootMargin: "-45% 0px -50% 0px" });
   secs.forEach((s) => spy.observe(s));
   const toTop = $("#toTop"), pbar = $("#pbar");
-  window.addEventListener("scroll", () => { toTop.hidden = window.scrollY < 900; const h = document.documentElement; pbar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + "%"; }, { passive: true });
+  let ticking = false; pbar.style.width = "100%"; pbar.style.transformOrigin = "right"; pbar.style.transform = "scaleX(0)";
+  window.addEventListener("scroll", () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { const h = document.documentElement; toTop.hidden = h.scrollTop < 900; pbar.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; ticking = false; }); }, { passive: true });
   toTop.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
   
   window.addEventListener("beforeprint", () => { $$(".reveal").forEach((el) => el.classList.add("in")); $$("[data-w]").forEach((b) => (b.style.width = b.dataset.w + "%")); $$("[data-h]").forEach((b) => (b.style.height = b.dataset.h + "%")); });
